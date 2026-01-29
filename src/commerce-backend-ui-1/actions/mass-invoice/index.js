@@ -35,8 +35,6 @@ async function main(params) {
         }
     }
 
-    //throw new Error('Test error handling in action');
-
     return {
         statusCode: 200,
         body: {
