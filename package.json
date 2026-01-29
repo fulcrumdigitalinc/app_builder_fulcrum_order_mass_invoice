@@ -1,0 +1,40 @@
+{
+  "name": "fulcrum-order-mass-invoice",
+  "version": "1.0.0",
+  "author": "Fulcrum Digital Inc. <info@fulcrumdigital.com>",
+  "description": "Fulcrum Order Mass Invoice - App Builder - Admin UI",
+  "license": "Apache-2.0",
+  "private": true,
+  "dependencies": {
+    "@adobe/aio-lib-files": "^4.1.2",
+    "@adobe/aio-lib-ims": "^8.1.1",
+    "@adobe/aio-lib-state": "^5.3.0",
+    "@adobe/aio-sdk": "^6",
+    "@adobe/exc-app": "^1.5.2",
+    "@adobe/react-spectrum": "^3.46.0",
+    "@adobe/uix-guest": "^1.1.4",
+    "core-js": "^3.48.0",
+    "got": "^14.6.6",
+    "node-fetch": "^3.3.2",
+    "oauth-1.0a": "^2.2.6",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-error-boundary": "^6.1.0",
+    "react-router-dom": "^6.8.1",
+    "regenerator-runtime": "^0.14.1"
+  },
+  "devDependencies": {
+    "eslint": "^8",
+    "eslint-plugin-jest": "^27.2.3",
+    "jest": "^29"
+  },
+  "scripts": {
+    "test": "jest --passWithNoTests ./test",
+    "e2e": "jest --collectCoverage=false --testRegex ./e2e",
+    "lint": "eslint --ignore-pattern web-src --no-error-on-unmatched-pattern test src actions",
+    "lint:fix": "npm run lint -- --fix"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
