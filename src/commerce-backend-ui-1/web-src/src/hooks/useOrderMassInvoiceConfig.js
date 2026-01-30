@@ -10,19 +10,30 @@ export function useOrderMassInvoiceConfigLoader(props, setFormState) {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadConfig() {
       try {
         const data = await callAction(props, "mass-actions/admin-config", "GET");
-        if (data) {
+        if (isMounted && data) {
           setFormState((prevState) => ({ ...prevState, ...data.config }));
         }
-        setHasError(false);
+        if (isMounted) {
+          setHasError(false);
+        }
       } catch (err) {
-        setHasError(true);
+        if (isMounted) {
+          setHasError(true);
+        }
         console.error("Error loading config:", err);
       }
     }
+
     loadConfig();
+
+    return () => {
+      isMounted = false;
+    };
   }, [props, setFormState]);
 
   return { hasError };
@@ -45,7 +56,8 @@ export function useOrderMassInvoiceConfigSaver(props) {
       setHasError(false);
     } catch (err) {
       setHasError(true);
-      setStatusMsg(`Error saving config: ${err.message}`);
+      const message = err?.data?.message || err.message;
+      setStatusMsg(`Error saving config: ${message}`);
       console.error("Error saving config:", err);
     }
   }
