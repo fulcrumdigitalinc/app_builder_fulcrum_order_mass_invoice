@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Button,
   Form,
@@ -47,6 +47,17 @@ export default function OrderMassInvoiceConfigForm(props) {
     }
   };
 
+  const isSaveDisabled = useMemo(() => {
+    return (
+      loadHasError ||
+      isLoading ||
+      !formState.status ||
+      !formState.capture_mode
+    );
+  }, [formState.capture_mode, formState.status, isLoading, loadHasError]);
+
+  const statusColor = saveHasError ? "#b0b0b0" : "#268a2a";
+
   return (
     <View padding="size-250">
       <Form maxWidth="size-6000">
@@ -75,18 +86,18 @@ export default function OrderMassInvoiceConfigForm(props) {
           <Item key="online">Capture Online</Item>
         </Picker>
 
-        <Button variant="accent" onPress={handleSave} isDisabled={loadHasError || isLoading}>
+        <Button variant="accent" onPress={handleSave} isDisabled={isSaveDisabled}>
           {isLoading ? (
-          <ProgressCircle
-            aria-label="Saving..."
-            isIndeterminate
-            size="S"
-          />
+            <ProgressCircle
+              aria-label="Saving..."
+              isIndeterminate
+              size="S"
+            />
           ) : "Save"}
         </Button>
 
-        {saveHasError && (
-          <Content UNSAFE_style={{ color: "#b0b0b0" }}>
+        {saveStatusMsg && (
+          <Content UNSAFE_style={{ color: statusColor }}>
             <br />
             {saveStatusMsg}
           </Content>

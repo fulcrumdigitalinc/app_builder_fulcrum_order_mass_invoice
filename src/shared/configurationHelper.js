@@ -6,6 +6,36 @@ const { MAX_TTL } = stateLib;
 const { readFile, writeFile } = require("./libFileRepository");
 
 /**
+ * Safely parse a stored config value.
+ * @param {string|Buffer|object|null|undefined} value Stored config value
+ * @returns {object|null} Parsed config or null if invalid
+ */
+function parseConfigValue(value) {
+  if (value == null) {
+    return null;
+  }
+
+  let raw = value;
+  if (Buffer.isBuffer(raw)) {
+    raw = raw.toString("utf8");
+  }
+
+  if (typeof raw !== "string") {
+    try {
+      raw = JSON.stringify(raw);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
  * Write the configuration to a file
  * @param {object} config Configuration to save to file
  * @param {string} name Filename suffix
@@ -15,7 +45,7 @@ async function writeConfiguration(config, name, params) {
   const { RUNTIME_NAMESPACE } = params;
 
   // Convert the entire form submission to a JSON string
-  const configString = JSON.stringify(config);
+  const configString = JSON.stringify(config ?? {});
 
   const state = await stateLib.init();
 
@@ -23,37 +53,49 @@ async function writeConfiguration(config, name, params) {
     ttl: MAX_TTL,
   });
 
-  // Save to .enc file using aio-lib-files
+  // Save to .enc file using aio-lib-files (stored as JSON string)
   const filePath = `${RUNTIME_NAMESPACE}-${name}.enc`;
-  await writeFile(filePath, Buffer.from(JSON.stringify(configString)));
+  await writeFile(filePath, Buffer.from(configString));
 }
 
 /**
  * Read the configuration from the file
  * @param {object} params App parameters
  * @param {string} name Filename suffix
+ * @param {object} [defaultConfig] Default configuration if nothing is stored
  * @returns {object} Return the configuration
  */
-async function readConfiguration(params, name) {
+async function readConfiguration(params, name, defaultConfig = {}) {
   const { RUNTIME_NAMESPACE } = params;
   const state = await stateLib.init();
 
-  let config = await state.get(`${name}Config`);
+  let config = null;
+  const stateEntry = await state.get(`${name}Config`);
 
-  if (!config) {
-    // If the state read config is null/falsey, we try to read it from the file
-    const filePath = `${RUNTIME_NAMESPACE}-${name}.enc`;
-    const encryptedBuffer = await readFile(filePath);
-
-    config = encryptedBuffer;
-
-    // State the loaded configuration on the state
-    await state.put(`${name}Config`, JSON.stringify(config), {
-      ttl: MAX_TTL,
-    });
+  if (stateEntry?.value) {
+    config = parseConfigValue(stateEntry.value);
   }
 
-  return JSON.parse(config.value);
+  if (!config) {
+    // If the state read config is null/falsey, try to read it from the file
+    const filePath = `${RUNTIME_NAMESPACE}-${name}.enc`;
+    try {
+      const encryptedBuffer = await readFile(filePath);
+      config = parseConfigValue(encryptedBuffer);
+    } catch (error) {
+      config = null;
+    }
+  }
+
+  if (!config) {
+    config = defaultConfig ?? {};
+  }
+
+  await state.put(`${name}Config`, JSON.stringify(config), {
+    ttl: MAX_TTL,
+  });
+
+  return config;
 }
 
 exports.readConfiguration = readConfiguration;

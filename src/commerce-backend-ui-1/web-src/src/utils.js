@@ -36,7 +36,7 @@ export async function callAction(
       authorization: `Bearer ${props.imsToken}`,
     },
     body:
-      method != "GET"
+      method !== "GET"
         ? JSON.stringify({
             method,
             ...(payload ? { payload } : {}),
@@ -44,5 +44,20 @@ export async function callAction(
         : null,
   });
 
-  return await res.json();
+  let data = null;
+  try {
+    data = await res.json();
+  } catch (error) {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const errorMessage = data?.error || data?.message || res.statusText;
+    const err = new Error(errorMessage || "Request failed");
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+
+  return data;
 }

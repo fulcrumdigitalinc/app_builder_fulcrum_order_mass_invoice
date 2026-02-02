@@ -10,8 +10,8 @@ const fetch = require('node-fetch')
 const namespace = Config.get('runtime.namespace')
 const hostname = Config.get('cna.hostname') || 'adobeioruntime.net'
 const packagejson = JSON.parse(fs.readFileSync('package.json').toString())
-const runtimePackage = 'fulcrum-mass-order-invoice'
-const actionUrl = `https://${namespace}.${hostname}/api/v1/web/${runtimePackage}/generic`
+const runtimePackage = packagejson.name
+const actionUrl = `https://${namespace}.${hostname}/api/v1/web/${runtimePackage}/mass-actions/admin-config`
 
 // The deployed actions are secured with the `require-adobe-auth` annotation.
 // If the authorization header is missing, Adobe I/O Runtime returns with a 401 before the action is executed.
